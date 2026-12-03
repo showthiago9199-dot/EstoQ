@@ -31678,33 +31678,26 @@ body.dark-mode #nav3 .n3-pill{
 </style>
 <div class="modal-overlay" id="relEstForm" onclick="if(event.target===this)RelEstoque.fechar('relEstForm')">
  <div class="modal-content rel-box">
-  <div class="rel-cab"><h3>📄 Relatório de estoque</h3><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstForm')" aria-label="Fechar">✕</button></div>
+  <div class="rel-cab"><h3>📄 Relatório de estoque</h3><div class="rel-acoes"><button type="button" class="rel-x" onclick="RelEstoque.abrirContatos()" title="Contatos das sucursais" aria-label="Contatos das sucursais">👥</button><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstForm')" aria-label="Fechar">✕</button></div></div>
   <div class="rel-corpo">
-   <label for="relLoja">Loja *</label><input id="relLoja" type="text" autocomplete="off" placeholder="Ex.: San José">
+   <label for="relLojaBtn">Loja *</label><button type="button" class="rel-lojabtn" id="relLojaBtn" onclick="RelEstoque.abrirLojas()">🏬 Toque para escolher a loja</button><input id="relLoja" type="text" autocomplete="off" placeholder="Digite o nome da loja" style="display:none" oninput="document.getElementById('relLojaBtn').textContent=this.value.trim()?('🏬 '+this.value.trim()):'🏬 Toque para escolher a loja'">
    <label for="relData">Data *</label><input id="relData" type="date">
    <div class="rel-sec">Presente (auditoria de stock)</div>
    <label for="relPresente">En presencia del Sr.</label><input id="relPresente" type="text" autocomplete="off" placeholder="Nome">
    <label for="relPresenteCI">C.I.</label><input id="relPresenteCI" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: 7.367.965">
-   <div class="rel-sec">Encarregado de depósito</div>
-   <label for="relDep">Nome</label><input id="relDep" type="text" autocomplete="off">
-   <label for="relDepCI">C.I.</label><input id="relDepCI" type="text" autocomplete="off">
-   <button type="button" class="rel-edit" id="relDep2Add" style="margin-top:10px;" onclick="RelEstoque.dep2Add()">＋ Adicionar 2º encarregado de depósito</button>
-   <div id="relDep2Box" style="display:none;">
-    <div class="rel-sec">2º encarregado de depósito</div>
-    <label for="relDep2">Nome</label><input id="relDep2" type="text" autocomplete="off">
-    <label for="relDep2CI">C.I.</label><input id="relDep2CI" type="text" autocomplete="off">
-    <button type="button" class="rel-edit" style="margin-top:10px;" onclick="RelEstoque.dep2Rm()">✕ Remover 2º encarregado</button>
-   </div>
-   <div class="rel-sec">Encarregado de sucursal (opcional)</div>
-   <label for="relSuc">Nome</label><input id="relSuc" type="text" autocomplete="off">
-   <label for="relSucCI">C.I.</label><input id="relSucCI" type="text" autocomplete="off">
+   <div class="rel-sec">Encarregado(s) de depósito</div>
+   <div id="relDepLista"></div>
+   <button type="button" class="rel-edit" style="margin-top:10px;" onclick="RelEstoque.pessoaAdd('relDepLista')">＋ Adicionar encarregado de depósito</button>
+   <div class="rel-sec">Encarregado(s) de sucursal (opcional)</div>
+   <div id="relSucLista"></div>
+   <button type="button" class="rel-edit" style="margin-top:10px;" onclick="RelEstoque.pessoaAdd('relSucLista')">＋ Adicionar encarregado de sucursal</button>
   </div>
   <div class="rel-rodape"><button type="button" class="rel-btn sec" onclick="RelEstoque.fechar('relEstForm')">Cancelar</button><button type="button" class="rel-btn" onclick="RelEstoque.confirmarForm()">Continuar</button></div>
  </div>
 </div>
 <div class="modal-overlay" id="relEstMain">
  <div class="modal-content rel-box rel-full">
-  <div class="rel-cab"><h3>📄 Relatório de estoque</h3><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstMain')" aria-label="Fechar">✕</button></div>
+  <div class="rel-cab"><h3>📄 Relatório de estoque</h3><div class="rel-acoes"><button type="button" class="rel-x" onclick="RelEstoque.abrirContatos()" title="Contatos das sucursais" aria-label="Contatos das sucursais">👥</button><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstMain')" aria-label="Fechar">✕</button></div></div>
   <div class="rel-corpo">
    <div class="rel-meta"><span id="relMainMeta"></span><button type="button" class="rel-edit" onclick="RelEstoque.abrirForm()">✏️ Dados</button></div>
    <div class="rel-sec">Productos cambiados</div>
@@ -31779,6 +31772,41 @@ body.dark-mode #nav3 .n3-pill{
   <div class="rel-rodape"><button type="button" class="rel-btn verm" id="relTrRm" onclick="RelEstoque.removerTroca()">Remover</button><button type="button" class="rel-btn" onclick="RelEstoque.salvarTroca()">Salvar troca</button></div>
  </div>
 </div>
+<div class="modal-overlay" id="relEstLojas" onclick="if(event.target===this)RelEstoque.fechar('relEstLojas')">
+ <div class="modal-content rel-box">
+  <div class="rel-cab"><h3>🏬 Escolher loja</h3><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstLojas')" aria-label="Fechar">✕</button></div>
+  <div class="rel-corpo"><div id="relLojasLista"></div></div>
+ </div>
+</div>
+<div class="modal-overlay" id="relEstContatos" onclick="if(event.target===this)RelEstoque.fechar('relEstContatos')">
+ <div class="modal-content rel-box">
+  <div class="rel-cab"><h3>👥 Contatos das sucursais</h3><button type="button" class="rel-x" onclick="RelEstoque.fechar('relEstContatos')" aria-label="Fechar">✕</button></div>
+  <div class="rel-corpo">
+   <div id="relCtLista"></div>
+   <div id="relCtEditor" style="display:none;">
+    <div class="rel-sec" id="relCtNome" style="margin-top:4px;"></div>
+    <div class="rel-sec">Encarregado(s) de depósito</div>
+    <div id="relCtDepLista"></div>
+    <button type="button" class="rel-edit" style="margin-top:10px;" onclick="RelEstoque.pessoaAdd('relCtDepLista')">＋ Adicionar encarregado de depósito</button>
+    <div class="rel-sec">Encarregado(s) de sucursal</div>
+    <div id="relCtSucLista"></div>
+    <button type="button" class="rel-edit" style="margin-top:10px;" onclick="RelEstoque.pessoaAdd('relCtSucLista')">＋ Adicionar encarregado de sucursal</button>
+   </div>
+  </div>
+  <div class="rel-rodape" id="relCtRodLista"><button type="button" class="rel-btn sec" onclick="RelEstoque.fechar('relEstContatos')">Fechar</button></div>
+  <div class="rel-rodape" id="relCtRodEd" style="display:none;"><button type="button" class="rel-btn sec" onclick="RelEstoque.contatoVoltar()">Voltar</button><button type="button" class="rel-btn" onclick="RelEstoque.salvarContato()">Salvar</button></div>
+ </div>
+</div>
+<style id="rel-contatos-css">
+.rel-cab .rel-acoes{display:flex;gap:8px;align-items:center;}
+.rel-pessoa{display:grid;grid-template-columns:1fr 38% 36px;gap:8px;margin-top:8px;align-items:center;}
+.rel-pessoa input{margin:0 !important;}
+.rel-pdel{width:36px;height:40px;border:0;border-radius:10px;background:var(--input-bg);color:var(--text-color);font-size:.9rem;cursor:pointer;}
+.rel-lojabtn{display:block;width:100%;text-align:left;padding:12px;border-radius:11px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text-color);font:inherit;font-weight:700;cursor:pointer;}
+.rel-lojaitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text-color);font:inherit;cursor:pointer;text-align:left;}
+.rel-lojaitem small{color:var(--text-muted);font-size:.74rem;}
+.rel-lojaitem.sel{border-color:#2f6fe0;box-shadow:0 0 0 1px #2f6fe0 inset;}
+</style>
 <script id="rel-jszip">
 /*!
 
@@ -31818,13 +31846,19 @@ function introSegs(d){
 }
 function firmas(d){
   var a=[], t=function(x){return String(x||'').trim();};
-  if(t(d.encSucursal)) a.push({n:t(d.encSucursal).toUpperCase(),ci:t(d.encSucursalCI),r:'ENCARGADO SUCURSAL'});
-  if(t(d.encDeposito)) a.push({n:t(d.encDeposito).toUpperCase(),ci:t(d.encDepositoCI),r:'ENCARGADO DE DEPOSITO'});
-  if(t(d.encDeposito2)) a.push({n:t(d.encDeposito2).toUpperCase(),ci:t(d.encDeposito2CI),r:'ENCARGADO DE DEPOSITO'});
+  var P=function(l,r){(l||[]).forEach(function(p){if(t(p.n))a.push({n:t(p.n).toUpperCase(),ci:t(p.ci),r:r});});};
+  if(Array.isArray(d.encSucLista))P(d.encSucLista,'ENCARGADO SUCURSAL');
+  else if(t(d.encSucursal)) a.push({n:t(d.encSucursal).toUpperCase(),ci:t(d.encSucursalCI),r:'ENCARGADO SUCURSAL'});
+  if(Array.isArray(d.encDepLista))P(d.encDepLista,'ENCARGADO DE DEPOSITO');
+  else{
+    if(t(d.encDeposito)) a.push({n:t(d.encDeposito).toUpperCase(),ci:t(d.encDepositoCI),r:'ENCARGADO DE DEPOSITO'});
+    if(t(d.encDeposito2)) a.push({n:t(d.encDeposito2).toUpperCase(),ci:t(d.encDeposito2CI),r:'ENCARGADO DE DEPOSITO'});
+  }
   if(t(d.presente)) a.push({n:t(d.presente).toUpperCase(),ci:t(d.presenteCI),r:'AUDITORIA DE STOCK'});
   return a;
 }
-function dif(it){return (Number(it.fis)||0)-(Number(it.sis)||0);}
+function agruparFirmas(fs){var n=fs.length,o=[],i;if(n<=3)return[fs];if(n===4)return[fs.slice(0,2),fs.slice(2)];for(i=0;i<n;i+=3)o.push(fs.slice(i,i+3));return o;}
+ function dif(it){return (Number(it.fis)||0)-(Number(it.sis)||0);}
 function mil(n){n=Number(n)||0;var t=String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'-':'')+t;}
 function temCusto(c){return c!==''&&c!=null&&isFinite(Number(c));}
 function difCusto(c){return (c&&c.a&&c.b&&temCusto(c.a.costo)&&temCusto(c.b.costo))?(Number(c.a.costo)-Number(c.b.costo)):null;}
@@ -31928,7 +31962,7 @@ function buildSheet(d,st,tipo){
   }
   var fs=firmas(d);
   if(fs.length){
-    var gs=fs.length===4?[fs.slice(0,2),fs.slice(2)]:[fs];
+    var gs=agruparFirmas(fs);
     gs.forEach(function(g){
       var slots={1:[[4,4]],2:[[2,3],[5,last]],3:[[2,3],[4,4],[5,last]]}[g.length],rl=r,rn=r+1,rc2=r+2,rr=r+3,none={};
       g.forEach(function(f,i){
@@ -32061,7 +32095,7 @@ function paginaPdf(doc,d,tipo,primeira){
   }
   var fs=firmas(d),yEnd=y;
   if(fs.length){
-    var gs=fs.length===4?[fs.slice(0,2),fs.slice(2)]:[fs];
+    var gs=agruparFirmas(fs);
     gs.forEach(function(g){
       if(y+40>285){doc.addPage();y=Y;}
       var ly=y+24;doc.setLineDashPattern([0.6,0.9],0);doc.setLineWidth(0.25);
@@ -32121,15 +32155,106 @@ function abrir(){
   if(!S.d.confirmado)abrirForm();else{renderMain();abrirM('relEstMain');}
 }
 /* ---------- formulário ---------- */
-var CAMPOS={relLoja:'loja',relData:'fecha',relPresente:'presente',relPresenteCI:'presenteCI',relDep:'encDeposito',relDepCI:'encDepositoCI',relDep2:'encDeposito2',relDep2CI:'encDeposito2CI',relSuc:'encSucursal',relSucCI:'encSucursalCI'};
-function abrirForm(){Object.keys(CAMPOS).forEach(function(id){var el=$(id);if(el)el.value=S.d[CAMPOS[id]]||'';});mostrarDep2(!!(S.d.encDeposito2||S.d.encDeposito2CI));abrirM('relEstForm');}
-function mostrarDep2(on){$('relDep2Box').style.display=on?'block':'none';$('relDep2Add').style.display=on?'none':'block';if(!on){$('relDep2').value='';$('relDep2CI').value='';}}
+var CAMPOS={relLoja:'loja',relData:'fecha',relPresente:'presente',relPresenteCI:'presenteCI'};
+/* ---------- contatos das sucursais (salvos neste aparelho) ---------- */
+var SUCS=['San Alberto','Santa Fe','Itakyry','Ciudad del Este'],KC='estoq_rel_contatos_v1',ctSuc='';
+function lerC(){try{var o=JSON.parse(localStorage.getItem(KC)||'{}');return(o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function gravarC(o){try{localStorage.setItem(KC,JSON.stringify(o));return true;}catch(e){aviso('Não foi possível salvar os contatos neste aparelho.','⚠️');return false;}}
+function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function sucDe(nome){var n=norm(nome);for(var i=0;i<SUCS.length;i++)if(norm(SUCS[i])===n)return SUCS[i];return '';}
+function contatosDe(nome){var o=lerC()[nome]||{};return{dep:Array.isArray(o.dep)?o.dep:[],suc:Array.isArray(o.suc)?o.suc:[]};}
+function copia(a){return a.map(function(p){return{n:p.n||'',ci:p.ci||''};});}
+function pintar(boxId,arr){
+  var box=$(boxId);box.innerHTML='';
+  (arr.length?arr:[{n:'',ci:''}]).forEach(function(p,i){
+    var r=document.createElement('div');r.className='rel-pessoa';
+    var n=document.createElement('input');n.type='text';n.className='rel-pn';n.placeholder='Nome';n.setAttribute('autocomplete','off');n.value=p.n||'';
+    var c=document.createElement('input');c.type='text';c.className='rel-pc';c.placeholder='C.I.';c.setAttribute('autocomplete','off');c.value=p.ci||'';
+    var x=document.createElement('button');x.type='button';x.className='rel-pdel';x.textContent='✕';x.setAttribute('aria-label','Remover');
+    x.onclick=function(){pessoaRm(boxId,i);};
+    r.appendChild(n);r.appendChild(c);r.appendChild(x);box.appendChild(r);
+  });
+}
+function lerBruto(boxId){var a=[];$(boxId).querySelectorAll('.rel-pessoa').forEach(function(r){a.push({n:r.querySelector('.rel-pn').value.trim(),ci:r.querySelector('.rel-pc').value.trim()});});return a;}
+function ler(boxId){return lerBruto(boxId).filter(function(p){return p.n||p.ci;});}
+function pessoaAdd(boxId){var a=lerBruto(boxId);a.push({n:'',ci:''});pintar(boxId,a);var ins=$(boxId).querySelectorAll('.rel-pn');if(ins.length)ins[ins.length-1].focus();}
+function pessoaRm(boxId,i){var a=lerBruto(boxId);a.splice(i,1);pintar(boxId,a);}
+function listaForm(t){
+  var d=S.d,a=[];
+  if(t==='dep'){
+    if(Array.isArray(d.encDepLista))return copia(d.encDepLista);
+    if(d.encDeposito||d.encDepositoCI)a.push({n:d.encDeposito||'',ci:d.encDepositoCI||''});
+    if(d.encDeposito2||d.encDeposito2CI)a.push({n:d.encDeposito2||'',ci:d.encDeposito2CI||''});
+    return a;
+  }
+  if(Array.isArray(d.encSucLista))return copia(d.encSucLista);
+  if(d.encSucursal||d.encSucursalCI)a.push({n:d.encSucursal||'',ci:d.encSucursalCI||''});
+  return a;
+}
+function rotuloLoja(){var v=String($('relLoja').value||'').trim();$('relLojaBtn').textContent=v?('🏬 '+v):'🏬 Toque para escolher a loja';}
+function abrirForm(){
+  Object.keys(CAMPOS).forEach(function(id){var el=$(id);if(el)el.value=S.d[CAMPOS[id]]||'';});
+  pintar('relDepLista',listaForm('dep'));pintar('relSucLista',listaForm('suc'));
+  $('relLoja').style.display='none';$('relLojaBtn').style.display='block';rotuloLoja();
+  abrirM('relEstForm');
+}
 function confirmarForm(){
   var v={};Object.keys(CAMPOS).forEach(function(id){v[CAMPOS[id]]=String($(id).value||'').trim();});
-  if(!v.loja){aviso('Preencha o nome da loja.','🏬');return;}
+  if(!v.loja){aviso('Escolha a loja.','🏬');return;}
   if(!v.fecha){aviso('Escolha a data.','📅');return;}
-  Object.keys(v).forEach(function(k){S.d[k]=v[k];});S.d.confirmado=true;salvar();fecharM('relEstForm');renderMain();
+  var dep=ler('relDepLista'),suc=ler('relSucLista'),d0=dep[0]||{},d1=dep[1]||{},s0=suc[0]||{};
+  Object.keys(v).forEach(function(k){S.d[k]=v[k];});
+  S.d.encDepLista=dep;S.d.encSucLista=suc;
+  S.d.encDeposito=d0.n||'';S.d.encDepositoCI=d0.ci||'';S.d.encDeposito2=d1.n||'';S.d.encDeposito2CI=d1.ci||'';
+  S.d.encSucursal=s0.n||'';S.d.encSucursalCI=s0.ci||'';
+  S.d.confirmado=true;salvar();fecharM('relEstForm');renderMain();
   if(!$('relEstMain').classList.contains('active'))abrirM('relEstMain');
+}
+/* escolher a loja entre as salvas e autocompletar os encarregados */
+function abrirLojas(){
+  var c=lerC(),box=$('relLojasLista'),atual=sucDe($('relLoja').value);box.innerHTML='';
+  SUCS.forEach(function(nome){
+    var o=c[nome]||{},nd=(o.dep||[]).length,ns=(o.suc||[]).length;
+    var b=document.createElement('button');b.type='button';b.className='rel-lojaitem'+(atual===nome?' sel':'');
+    b.innerHTML='<b>'+esc(nome)+'</b><small>'+((nd||ns)?(nd+' depósito · '+ns+' sucursal'):'sem contatos salvos')+'</small>';
+    b.onclick=function(){escolherLoja(nome);};box.appendChild(b);
+  });
+  var o2=document.createElement('button');o2.type='button';o2.className='rel-lojaitem';o2.innerHTML='<b>✏️ Outra loja (digitar)</b>';o2.onclick=outraLoja;box.appendChild(o2);
+  abrirM('relEstLojas');
+}
+function escolherLoja(nome){
+  $('relLoja').value=nome;$('relLoja').style.display='none';$('relLojaBtn').style.display='block';rotuloLoja();
+  var c=contatosDe(nome);
+  if(c.dep.length)pintar('relDepLista',copia(c.dep));
+  if(c.suc.length)pintar('relSucLista',copia(c.suc));
+  fecharM('relEstLojas');
+}
+function outraLoja(){fecharM('relEstLojas');$('relLojaBtn').style.display='none';var i=$('relLoja');i.style.display='block';i.focus();}
+/* cadastro dos contatos */
+function renderContatos(){
+  var lista=$('relCtLista'),ed=$('relCtEditor'),rl=$('relCtRodLista'),re=$('relCtRodEd');
+  if(!ctSuc){
+    ed.style.display='none';re.style.display='none';lista.style.display='block';rl.style.display='flex';lista.innerHTML='';
+    var c=lerC();
+    SUCS.forEach(function(nome){
+      var o=c[nome]||{},nd=(o.dep||[]).length,ns=(o.suc||[]).length;
+      var b=document.createElement('button');b.type='button';b.className='rel-lojaitem';
+      b.innerHTML='<b>'+esc(nome)+'</b><small>'+((nd||ns)?(nd+' encarregado(s) de depósito · '+ns+' de sucursal'):'toque para cadastrar')+'</small>';
+      b.onclick=function(){ctSuc=nome;renderContatos();};lista.appendChild(b);
+    });
+  }else{
+    lista.style.display='none';rl.style.display='none';ed.style.display='block';re.style.display='flex';
+    $('relCtNome').textContent=ctSuc;
+    var k=contatosDe(ctSuc);pintar('relCtDepLista',copia(k.dep));pintar('relCtSucLista',copia(k.suc));
+  }
+}
+function abrirContatos(){ctSuc='';renderContatos();abrirM('relEstContatos');}
+function contatoVoltar(){ctSuc='';renderContatos();}
+function salvarContato(){
+  if(!ctSuc)return;
+  var c=lerC();c[ctSuc]={dep:ler('relCtDepLista'),suc:ler('relCtSucLista')};
+  if(!gravarC(c))return;
+  ctSuc='';renderContatos();
 }
 /* ---------- tela principal do relatório ---------- */
 function fmtData(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?(m[3]+'/'+m[2]+'/'+m[1]):'';}
@@ -32266,8 +32391,7 @@ function salvarTroca(){
 }
 function removerTroca(i){if(i==null)i=T.idx;if(i>=0){S.d.cambios.splice(i,1);salvar();}fecharM('relEstTroca');renderMain();}
 /* ---------- gerar arquivos ---------- */
-function dep2Add(){mostrarDep2(true);}
-function dep2Rm(){mostrarDep2(false);}
+
 function pronto(){if(!S.d.itens.length&&!S.d.cambios.length){aviso('Adicione ao menos um produto ou uma troca ao relatório.','📄');return false;}return true;}
 function entregar(blob,nome){if(typeof window.estoqSalvarBlob==='function')window.estoqSalvarBlob(blob,nome);else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}}
 function gerarExcel(){
@@ -32285,7 +32409,7 @@ function init(){
   var o=$('relMainObs');if(o)o.addEventListener('input',obsGeralInput);
   ['A','B'].forEach(function(p){var c=$('relTr'+p+'C');if(c)c.addEventListener('input',function(){c.value=fmtCusto(c.value);atualizarDifCusto();});['S','F'].forEach(function(q){var e=$('relTr'+p+q);if(e)e.addEventListener('input',atualizarDifCusto);});});
 }
-window.RelEstoque={abrir:abrir,abrirForm:abrirForm,confirmarForm:confirmarForm,fechar:fecharM,editar:editar,remover:remover,salvarEdicao:salvarEdicao,removerEdicao:removerEdicao,abrirPicker:abrirPicker,setTab:setTab,adicionarSelecionados:adicionarSelecionados,dep2Add:dep2Add,dep2Rm:dep2Rm,manualTipo:manualTipo,manualVoltar:manualVoltar,iniciarTroca:iniciarTroca,iniciarTrocaDoPicker:iniciarTrocaDoPicker,editarTroca:editarTroca,salvarTroca:salvarTroca,removerTroca:removerTroca,manualAdicionar:manualAdicionar,gerarExcel:gerarExcel,gerarPdf:gerarPdf};
+window.RelEstoque={abrir:abrir,abrirForm:abrirForm,confirmarForm:confirmarForm,fechar:fecharM,editar:editar,remover:remover,salvarEdicao:salvarEdicao,removerEdicao:removerEdicao,abrirPicker:abrirPicker,setTab:setTab,adicionarSelecionados:adicionarSelecionados,abrirLojas:abrirLojas,escolherLoja:escolherLoja,outraLoja:outraLoja,abrirContatos:abrirContatos,contatoVoltar:contatoVoltar,salvarContato:salvarContato,pessoaAdd:pessoaAdd,pessoaRm:pessoaRm,manualTipo:manualTipo,manualVoltar:manualVoltar,iniciarTroca:iniciarTroca,iniciarTrocaDoPicker:iniciarTrocaDoPicker,editarTroca:editarTroca,salvarTroca:salvarTroca,removerTroca:removerTroca,manualAdicionar:manualAdicionar,gerarExcel:gerarExcel,gerarPdf:gerarPdf};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
